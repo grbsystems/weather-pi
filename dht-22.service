@@ -1,0 +1,15 @@
+[Unit]
+Description=DHT-22 background job
+After=network.target
+
+[Service]
+ExecStart=/home/jeremy/Source/weatherpi/venv/bin/python /home/jeremy/Source/weatherpi/server.py
+Restart=always
+User=jeremy
+WorkingDirectory=/home/jeremy/Source/weatherpi
+StandardOutput=journal
+StandardError=journal
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target
