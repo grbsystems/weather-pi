@@ -352,13 +352,9 @@ def create_app(
     ):
         raw = Connected.lower()
         if raw == "true":
-            if not reader.is_running:
-                logger.info("Client requested connect – starting DHTReader")
-                reader.start()
+            logger.info("Client requested connect")
         elif raw == "false":
-            if reader.is_running:
-                logger.info("Client requested disconnect – stopping DHTReader")
-                reader.stop()
+            logger.info("Client requested disconnect")
         else:
             logger.warning("PUT connected: invalid value %r", raw)
             return _err(ALPACA_INVALID_VALUE, f"Invalid Connected value: {raw!r}", ClientTransactionID)

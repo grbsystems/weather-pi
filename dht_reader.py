@@ -19,7 +19,8 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Optional hardware dependency
 # ---------------------------------------------------------------------------
-import Adafruit_DHT as dht
+import adafruit_dht
+import board
 
 # ---------------------------------------------------------------------------
 # Dew-point calculation (Magnus formula)
@@ -190,6 +191,8 @@ class DHTReader:
             logger.warning("DHTReader.start() called but reader is already running")
             return
 
+        self._dht = adafruit_dht.DHT22(board.D4)
+
         logger.info("DHTReader starting initialising sensor hardware")
         self._running = True
         self._thread = threading.Thread(
@@ -239,45 +242,53 @@ class DHTReader:
         read_num = self._total_reads
         logger.debug("DHT-22 read attempt #%d", read_num)
 
-        humidity,temperature = dht.read_retry(dht.DHT22, 4)
+        try:
+            #humidity,temperature = dht.read_retry(dht.DHT22, 4)
+            temperature = self._dht.temperature
+            humidity = self._dht.humidity
 
-        if temperature is None or humidity is None:
-            self._total_errors += 1
-            self._consecutive_errors += 1
-            logger.warning(
-                "DHT-22 read #%d returned None values: T=%s RH=%s  "
-                "[consecutive=%d]",
-                read_num,
-                temperature,
-                humidity,
-                self._consecutive_errors,
-            )
-            return
+            if temperature is None or humidity is None:
+                self._total_errors += 1
+                self._consecutive_errors += 1
+                logger.warning(
+                    "DHT-22 read #%d returned None values: T=%s RH=%s  "
+                    "[consecutive=%d]",
+                    read_num,
+                    temperature,
+                    humidity,
+                    self._consecutive_errors,
+                )
+                return
 
-        # Sanity-check the values
-        if not (-40.0 <= temperature <= 80.0):
-            logger.warning(
-                "DHT-22 read #%d temperature out of sensor range: %.2f°C discarding",
-                read_num,
-                temperature,
-            )
-            self._total_errors += 1
-            self._consecutive_errors += 1
-            return
-        if not (0.0 < humidity <= 100.0):
-            logger.warning(
-                "DHT-22 read #%d humidity out of range: %.1f%% discarding",
-                read_num,
-                humidity,
-            )
-            self._total_errors += 1
-            self._consecutive_errors += 1
+            # Sanity-check the values
+            if not (-40.0 <= temperature <= 80.0):
+                logger.warning(
+                    "DHT-22 read #%d temperature out of sensor range: %.2f°C discarding",
+                    read_num,
+                    temperature,
+                )
+                self._total_errors += 1
+                self._consecutive_errors += 1
+                return
+            if not (0.0 < humidity <= 100.0):
+                logger.warning(
+                    "DHT-22 read #%d humidity out of range: %.1f%% discarding",
+                    read_num,
+                    humidity,
+                )
+                self._total_errors += 1
+                self._consecutive_errors += 1
+                return
+        except RuntimeError as exc:
+            logger.error("Dew point calculation failed: %s", exc)
             return
 
         try:
             dewpoint = calculate_dewpoint(temperature, humidity)
         except ValueError as exc:
-            logger.error("Dew point calculation failed: %s", exc)
+            logger.error("Runtime Error", exc)
+            self._total_errors += 1
+            self._consecutive_errors += 1
             return
 
         reading = SensorReading(
