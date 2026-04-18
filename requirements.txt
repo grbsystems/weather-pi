@@ -1,12 +1,31 @@
-# DHT-22 ASCOM Alpaca ObservingConditions Server
-
-# Web framework + ASGI server
-fastapi>=0.100
-uvicorn>=0.20
-python-multipart>=0.0.9  # required by FastAPI for Form data
-
-# DHT-22 sensor (Raspberry Pi / CircuitPython-compatible hardware)
-# Install on Raspberry Pi OS with:
-#   sudo apt-get install libgpiod2
-#   pip install adafruit-circuitpython-dht
-adafruit-circuitpython-dht>=3.7
+Adafruit-Blinka==9.0.4
+Adafruit-Blinka-Raspberry-Pi5-Neopixel==1.0.0rc2
+adafruit-circuitpython-busdevice==5.2.16
+adafruit-circuitpython-connectionmanager==3.1.7
+adafruit-circuitpython-dht==4.0.11
+adafruit-circuitpython-requests==4.1.16
+adafruit-circuitpython-typing==1.12.3
+Adafruit-PlatformDetect==3.88.0
+Adafruit-PureIO==1.1.11
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anyio==4.13.0
+binho-host-adapter==0.1.6
+click==8.3.2
+fastapi==0.136.0
+h11==0.16.0
+idna==3.11
+lgpio==0.2.2.0
+pydantic==2.13.2
+pydantic_core==2.46.2
+pyftdi==0.57.1
+pyserial==3.5
+python-multipart==0.0.26
+pyusb==1.3.1
+RPi.GPIO==0.7.1
+rpi_ws281x==5.0.0
+starlette==1.0.0
+sysv_ipc==1.2.0
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+uvicorn==0.44.0
