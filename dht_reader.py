@@ -282,6 +282,11 @@ class DHTReader:
         except RuntimeError as exc:
             logger.error("Dew point calculation failed: %s", exc)
             return
+        except OSError:
+            logger.error("OSError - likely lost the queue")
+            self._dht.exit()
+            time.sleep(2)
+            self._dht = adafruit_dht.DHT22(board.D4)
 
         try:
             dewpoint = calculate_dewpoint(temperature, humidity)
