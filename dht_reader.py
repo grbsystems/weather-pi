@@ -284,9 +284,15 @@ class DHTReader:
             return
         except OSError:
             logger.error("OSError - likely lost the queue")
-            self._dht.exit()
+            try:
+                self._dht.exit()
+            except Exception as e:
+                # swallow IPC cleanup errors
+                print(f"DHT cleanup warning: {e}")
+
             time.sleep(2)
             self._dht = adafruit_dht.DHT22(board.D4)
+            return
 
         try:
             dewpoint = calculate_dewpoint(temperature, humidity)
