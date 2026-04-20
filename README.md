@@ -1,93 +1,104 @@
 # WeatherPi
 
+A Raspberry Pi service that reads a **DHT-22** temperature/humidity sensor and exposes the data as an **ASCOM Alpaca ObservingConditions** device. Astronomy clients such as N.I.N.A., Sequence Generator Pro, and Cartes du Ciel can discover and query it automatically over the local network.
 
+Provides: **temperature**, **relative humidity**, and **dew point** (calculated via the Magnus formula).
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Requirements
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- Raspberry Pi (any model with GPIO)
+- DHT-22 sensor wired to BCM GPIO pin 4 (configurable)
+- Python 3.9+
+- Raspbian / Raspberry Pi OS
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.euleraerospace.com/astronomy/hardware/weatherpi.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.euleraerospace.com/astronomy/hardware/weatherpi/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```bash
+git clone <repo-url>
+cd weatherpi
+pip install -r requirements.txt
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Run manually
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+python server.py
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Interactive API docs are available at `http://<pi-ip>:11111/docs`.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### Run as a systemd service
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Edit `dht-22.service` and update the paths if your username or directory differs, then:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+bash install.sh
+```
 
-## License
-For open source projects, say how it is licensed.
+Check status and logs:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+```bash
+sudo systemctl status dht-22.service
+sudo journalctl -u dht-22.service -f
+```
+
+---
+
+## Configuration
+
+All options have sensible defaults and can be overridden on the command line:
+
+| Flag          | Default   | Description                            |
+|---------------|-----------|----------------------------------------|
+| `--host`      | `0.0.0.0` | Bind address                           |
+| `--port`      | `11111`   | HTTP port                              |
+| `--gpio`      | `4`       | BCM GPIO pin for DHT-22 data line      |
+| `--period`    | `5000`    | Sensor poll interval (ms)              |
+| `--log-level` | `INFO`    | `DEBUG` / `INFO` / `WARNING` / `ERROR` |
+
+Example:
+
+```bash
+python server.py --gpio 17 --period 3000 --log-level DEBUG
+```
+
+> The DHT-22 hardware requires at least 2000 ms between reads. Values below this will work but may produce occasional read errors that are automatically retried.
+
+---
+
+## Alpaca Discovery
+
+The server listens on **UDP port 32227** for the standard Alpaca discovery broadcast. Any compliant client on the same network will find the device automatically — no manual IP entry required.
+
+Device type: `ObservingConditions`, device number `0`.
+
+---
+
+## Supported Properties
+
+| Property                               | Supported        |
+|----------------------------------------|------------------|
+| Temperature (°C)                       | Yes              |
+| Humidity (%)                           | Yes              |
+| Dew Point (°C)                         | Yes (calculated) |
+| Cloud Cover                            | No               |
+| Pressure                               | No               |
+| Rain Rate                              | No               |
+| Sky Brightness / Quality / Temperature | No               |
+| Wind Direction / Gust / Speed          | No               |
+
+Unsupported properties return Alpaca error `1024` (not implemented), which is the correct protocol behaviour.
+
+---
+
+## API
+
+Full interactive documentation is served by FastAPI at `/docs` (Swagger UI) and `/redoc`.
+
+Base path: `/api/v1/observingconditions/0`
+
+Management endpoints follow the standard Alpaca management API at `/management/apiversions`, `/management/v1/description`, and `/management/v1/configureddevices`.
